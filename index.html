@@ -25,7 +25,7 @@ svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:n
 .grow{flex:1;min-width:0}
 header{gap:14px;padding:13px 22px;border-bottom:1px solid var(--line);z-index:5}
 .brand{font-size:18px;font-weight:730;letter-spacing:-.65px;display:flex;align-items:center;gap:10px}
-.brand svg{width:34px;height:34px;background:#5544d2;border-radius:10px;padding:6px;color:white}
+.brand span{display:flex}.brand svg{width:34px;height:34px;background:#5544d2;border-radius:10px;padding:6px;color:white}
 .divider{height:24px;border-left:1px solid var(--line)}
 #status{color:var(--green);font-size:12px;display:flex;align-items:center;gap:5px}
 #draft{max-width:205px;font-weight:600;border-color:transparent;text-overflow:ellipsis}
@@ -129,7 +129,7 @@ header button,header .primary{padding:7px}#panel{padding:15px}nav{gap:1px;paddin
 }
 @page{size:A4;margin:0}
 @media print{
-body,main,.workspace,#canvas,#frame,#sheets{visibility:visible!important;position:static!important;display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;width:210mm!important;background:white!important;transform:none!important}
+body,main,.workspace,#canvas,#frame,#sheets{box-shadow:none!important;visibility:visible!important;position:static!important;display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;width:210mm!important;background:white!important;transform:none!important}
 header,aside,.bar,#notice,#mobile,.ghost{display:none!important}
 .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always;height:296.9mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sheet:last-child{break-after:auto;page-break-after:auto}
@@ -234,7 +234,7 @@ function section(type){return {id:uid(),type,title:definitions[type][0],hidden:f
 function blank(name='Master resume'){
  return {id:uid(),name,contact:{},style:{...baseStyle},sections:Object.keys(definitions).slice(0,-1).map(section)};
 }
-const key='resume-studio.v1',clone=o=>JSON.parse(JSON.stringify(o));
+const key='resume-studio.v1';
 const sizes=Array.from({length:17},(_,i)=>8+i);
 const overrides=[['heading','Heading'],['title','Entry title'],['body','Description']];
 const bounds={size:[8,16],nameSize:[14,38],line:[1,2],gap:[0,36],top:[6,35],right:[6,35],bottom:[6,35],left:[6,35]};
@@ -352,6 +352,7 @@ const panel=$('#panel');
 function field(parent,record,k,title,options={}){
  const label=el('label','',title);
  const input=el(options.values?'select':options.long?'textarea':'input');
+ input.setAttribute('aria-label',title);
  if(options.values)for(const val of options.values)input.add(new Option(val===''?'Inherit':val,val));
  if(options.type)input.type=options.type;
  if(options.placeholder)input.placeholder=options.placeholder;
@@ -536,7 +537,7 @@ function review(){
   job=area.value;output.replaceChildren();if(!job.trim())return;
   const tokens=t=>t.toLowerCase().match(/[a-z][a-z0-9+#.\-]*/g)?.map(v=>v.replace(/[.-]+$/,''))||[];
   const stop=new Set('and with are from for our your the you this that will have work role job team years experience skills into can must should such well about all using who their they other able including looking required'.split(' '));
-  const seen=new Set(tokens($('#sheets').innerText)),words=[...new Set(tokens(job).filter(v=>v.length>=2&&!stop.has(v)))];
+  const seen=new Set(tokens(Array.from(document.querySelectorAll('.sheet > :not(.ghost)'),n=>n.textContent).join(' '))),words=[...new Set(tokens(job).filter(v=>v.length>=2&&!stop.has(v)))];
   for(const [name,yes] of [['Found',true],['Missing',false]]){
    const result=words.filter(w=>seen.has(w)===yes);
    output.append(el('h3','',name+' ('+result.length+')'),el('p','hint',result.join(', ')||'—'));
@@ -691,9 +692,11 @@ function render(){
   if(!prior)batch[0].style.marginTop='0';
   page.append(...batch);
   if(fits())return;
+  const usable=page.clientHeight-parseFloat(getComputedStyle(page).paddingTop)-parseFloat(getComputedStyle(page).paddingBottom)-2;
+  const oversized=batch.at(-1).offsetHeight>usable;
+  const roomForStart=batch.at(-1).offsetTop+3*parseFloat(getComputedStyle(batch.at(-1)).lineHeight)<page.clientHeight-parseFloat(getComputedStyle(page).paddingBottom);
   batch.forEach(n=>n.remove());
-  if(prior){
-   // Keep headings with the first line unless that line itself exceeds a page.
+  if(prior&&(!oversized||!roomForStart)){
    next();batch[0].style.marginTop='0';
   }
   for(let block of batch){
