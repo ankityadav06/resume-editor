@@ -1,0 +1,18 @@
+name: Editor checks
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tests/editor.cjs', '.github/workflows/editor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - run: node tests/editor.cjs
