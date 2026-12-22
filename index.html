@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Resume Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d2539;--muted:#62708a;--line:#dfe4ed;--paper:#fff;--light:#f6f8fc;--stage:#e9edf4;--dot:#d4dbe7;--accent:#5646ce;--tint:#efedff;--green:#087956;--red:#b33145}
+body.dark{color-scheme:dark;--ink:#e5e9f6;--muted:#a9b5d1;--line:#354059;--paper:#1c2435;--light:#171e2e;--stage:#101622;--dot:#232f42;--accent:#b8afff;--tint:#37305c;--green:#72dcba;--red:#ff93a2}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;white-space:nowrap}
+button:hover:not(:disabled),summary:hover{color:var(--accent);background:var(--tint)}
+button:disabled{opacity:.43;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.primary,.primary:hover:not(:disabled){background:#5544d2;color:white;border-color:#5544d2;padding-inline:16px}
+.primary:hover:not(:disabled){background:#4435ba}
+.flat{background:transparent;border:0;padding:7px;color:var(--muted)}
+.danger{color:var(--red)}
+.row,header,nav,.bar,.itemhead,.cardhead{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+header{gap:14px;padding:13px 22px;border-bottom:1px solid var(--line);z-index:5}
+.brand{font-size:18px;font-weight:730;letter-spacing:-.65px;display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px;background:#5544d2;border-radius:10px;padding:6px;color:white}
+.divider{height:24px;border-left:1px solid var(--line)}
+#status{color:var(--green);font-size:12px;display:flex;align-items:center;gap:5px}
+#draft{max-width:205px;font-weight:600;border-color:transparent;text-overflow:ellipsis}
+.menu{position:relative}
+.popup{position:absolute;top:calc(100% + 9px);right:0;z-index:6;width:215px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #14214422}
+.popup button{width:100%;justify-content:flex-start;border:none;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+main{flex:1;display:grid;grid-template-columns:clamp(390px,34vw,490px) 1fr;min-height:0}
+aside,.workspace{display:flex;flex-direction:column;min-width:0;min-height:0}
+aside{border-right:1px solid var(--line)}
+nav,.bar{height:54px;flex:none;border-bottom:1px solid var(--line);padding:0 20px;gap:15px}
+nav button{flex:1;height:100%;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted)}
+nav .active{color:var(--accent);border-color:var(--accent)}
+#panel,#canvas{flex:1;overflow:auto;min-height:0}
+#panel{padding:22px;background:var(--light)}
+h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.4px}h3{font-size:14px}
+.hint,small{display:block;color:var(--muted);font-size:12px;line-height:1.55}
+.hint{margin:4px 0 17px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:11px;box-shadow:0 2px 3px #152c4804}
+.cardhead{padding:10px 9px;gap:2px}
+.cardhead button,.itemhead button{padding:5px}
+.cardhead .opener{justify-content:flex-start;overflow:hidden;border:none;font-size:14px;padding:5px 4px}
+.opener span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardhead .opener svg{color:var(--accent);margin-right:2px}
+.cardhead .muted,.muted{color:var(--muted)}
+.off .opener,.off .itemtitle{opacity:.6;text-decoration:line-through}
+.handle{cursor:grab;color:var(--muted);display:flex;padding:4px 0;align-items:center}
+.handle svg{width:15px;pointer-events:none}
+.target{outline:2px dashed var(--accent)}
+.inside{padding:0 16px 16px}
+label{display:block;font-weight:550;font-size:12px;margin-top:12px}
+input,textarea,label select{display:block;width:100%;font-weight:400;font-size:14px;margin-top:5px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.82}
+textarea{resize:vertical;min-height:92px;line-height:1.5}
+input[type=checkbox]{accent-color:var(--accent);width:auto;margin:0}
+input[type=color]{padding:4px;height:39px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 11px}
+.grid>*{min-width:0}
+.item{margin-top:12px;border-top:1px solid var(--line);padding:10px 0}
+.itemhead{gap:2px}
+.itemtitle{font-size:12px;font-weight:650}
+.add{width:100%;color:var(--accent);border:1px dashed var(--accent);font-size:13px;padding:11px;margin-top:7px}
+details{margin-top:13px;font-size:13px}
+summary{color:var(--accent);font-weight:550}
+details small{padding-top:8px}
+.tools{display:flex;align-items:center;gap:4px;margin-top:6px}
+.tools button{font-size:12px;padding:3px 7px}
+.tools label{margin:0;font-weight:400;font-size:12px}
+#panel>.box,.box{padding:16px;margin-bottom:14px}
+.box button{font-size:13px}
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.templates button{flex-direction:column;gap:6px;padding:10px;font-size:13px}
+.templates button.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.mini{height:70px;width:80%;background:white;padding:9px 11px;border:1px solid #dce0eb;border-radius:3px;text-align:left;color:#232d45}
+.mini b{display:block;font:700 11px Georgia;margin-bottom:5px}
+.mini i{display:block;border-top:2px solid currentColor;height:5px;background:#dae1eb;margin-bottom:5px}
+.mini i:last-child{width:68%;border:none}
+.mini.modern b{font-family:Arial}.mini.modern{color:#5646ce}
+.mini.classic{text-align:center}.mini.minimal i{border:none}.mini.professional{border-top:4px solid #175071;color:#175071}
+.bar{font-size:13px;gap:9px}
+.bar button,.bar select{font-size:12px;padding:6px 9px}
+.bar strong{font-weight:600}
+#pages{font-variant-numeric:tabular-nums;color:var(--muted)}
+#canvas{background:radial-gradient(var(--dot) .85px,transparent 1px) 0 0/16px 16px,var(--stage);padding:24px}
+#frame{margin:auto;position:relative;overflow:clip;box-shadow:0 3px 15px #182b5017}
+#sheets{width:210mm;transform-origin:top left}
+.sheet{position:relative;background:white;color:#202632;box-shadow:0 3px 15px #182b5017,0 0 0 1px #182b500d;width:210mm;height:297mm;margin-bottom:24px;overflow:hidden;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:0;color-scheme:light}
+.sheet>*{flex:none}
+.sheet a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.sheet .name{font-weight:bold;font-size:2.1em;line-height:1.2;letter-spacing:-.025em;color:var(--tone)}
+.contact{display:flex;justify-content:inherit;flex-wrap:wrap;gap:0 .65em;font-size:.92em;margin-top:4px}
+.contact>*{min-width:0;max-width:100%}
+.contact>*+*:before{content:"|";margin-right:.65em;color:#94a0b4}
+.heading{color:var(--tone);text-transform:uppercase;font-weight:bold;letter-spacing:.07em;border-bottom:1px solid;padding-bottom:2px;margin-bottom:4px}
+.sheet.modern .heading{padding:0 0 0 8px;border:0;border-left:3px solid}
+.sheet.professional .intro{border-top:4px solid var(--tone);padding-top:12px}
+.sheet.minimal .heading{border:0;text-transform:none;letter-spacing:0}
+.entry{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.entry .meta{font-size:.9em;text-align:right;max-width:48%;flex:none;color:#414c5f}
+.copy{white-space:pre-wrap}
+.bullet{display:grid;grid-template-columns:auto 1fr;gap:.55em;margin-left:.32em}
+.bullet>span:last-child{min-width:0}
+.ghost{color:#8492aa;font-family:system-ui,sans-serif;text-align:center;padding:15% 6%}
+.ghost strong{font-size:20px;color:#536481;display:block;margin:14px 0 6px}
+.ghost svg{width:46px;height:46px;color:#8579df}
+.ghost .placeholder{margin:38px auto;width:83%;text-align:left}
+.placeholder i{display:block;background:#eef1f7;height:9px;border-radius:4px;margin-bottom:12px}
+.placeholder i:first-child{width:28%;height:14px;background:#e2e6f3}
+.placeholder i:last-child{width:61%}
+#mobile{display:none}
+#notice{position:fixed;bottom:23px;left:50%;transform:translateX(-50%);background:#1a263e;color:white;box-shadow:0 3px 15px #0002;border-radius:10px;padding:12px 18px;max-width:90%;width:max-content;font-size:13px;z-index:10}
+[hidden]{display:none!important}
+@media(max-width:1020px){header{gap:6px;padding:11px}#status{font-size:0;gap:0}.brand{font-size:0;gap:0}.bar{padding:0 10px;gap:5px}.bar strong{display:none}}
+@media(max-width:780px){
+main{display:flex}aside,.workspace{width:100%}body:not(.previewing) .workspace{position:absolute;visibility:hidden;left:0;top:0;height:100%;pointer-events:none}.previewing aside{display:none}
+#mobile{display:flex;justify-content:center;padding:8px;border-top:1px solid var(--line);gap:10px}
+#mobile button{flex:1;font-size:13px}
+header{gap:3px;flex-wrap:wrap}.divider,#status,.wide{display:none}#draft{max-width:34vw;padding-inline:3px;font-size:13px}
+header button,header .primary{padding:7px}#panel{padding:15px}nav{gap:1px;padding:0 8px}#canvas{padding:10px}
+.bar{padding:0 12px}.bar select,.bar button{padding:6px}.cardhead{padding:8px 5px}.cardhead button{padding:4px}
+}
+@page{size:A4;margin:0}
+@media print{
+body,main,.workspace,#canvas,#frame,#sheets{visibility:visible!important;position:static!important;display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;width:210mm!important;background:white!important;transform:none!important}
+header,aside,.bar,#notice,#mobile,.ghost{display:none!important}
+.sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always;height:296.9mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span data-icon="logo"></span>Resume Studio</div><span class="divider"></span>
+<select id="draft" aria-label="Current resume"></select>
+<button id="new" class="flat" title="New resume" data-icon="plus"></button>
+<div id="status" role="status"></div><div class="grow"></div>
+<button class="flat" id="undo" title="Undo (Ctrl + Z)" data-icon="undo"></button>
+<button class="flat" id="redo" title="Redo (Ctrl + Shift + Z)" data-icon="redo"></button>
+<span class="divider"></span>
+<button class="flat" id="theme" title="Toggle dark mode" data-icon="moon"></button>
+<div class="menu">
+<button id="more" aria-expanded="false" title="Resume options" data-icon="more"><span class="wide">File</span></button>
+<div class="popup" hidden>
+<button id="rename">Rename resume</button><button id="duplicate">Duplicate resume</button>
+<hr><button id="export">Export resume JSON</button><button id="backup">Back up all resumes</button><button id="import">Import JSON</button>
+<hr><button id="clear" class="danger">Clear all fields</button><button class="danger" id="delete">Delete resume</button>
+</div></div>
+<input id="file" hidden type="file" accept=".json,application/json">
+<button class="primary" id="print" data-icon="download" title="Print or save as PDF"><span class="wide">Save as PDF</span></button>
+</header>
+<main>
+<aside>
+<nav><button data-tab="Content" data-icon="edit">Content</button><button data-tab="Design" data-icon="pen">Design</button><button data-tab="Review" data-icon="check">Review</button></nav>
+<div id="panel"></div>
+</aside>
+<div class="workspace">
+<div class="bar"><strong>Live preview</strong><span id="pages" aria-live="polite"></span><div class="grow"></div>
+<button id="fit" data-icon="fit">Fit to one page</button>
+<select id="zoom" aria-label="Preview zoom"><option value="auto">Fit width</option><option value="page">Full page</option><option>50%</option><option>75%</option><option>100%</option><option>125%</option></select></div>
+<div id="canvas"><div id="frame"><div id="sheets" aria-label="Resume preview"></div></div></div>
+</div>
+</main>
+<div id="mobile"><button id="editMobile">Edit resume</button><button id="viewMobile" class="primary">Preview</button></div>
+<div id="notice" hidden role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const icons={
+ logo:'M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h4',
+ plus:'M5 12h14M12 5v14',undo:'M9 5L3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',redo:'M15 5l6 6-6 6M21 11H9a6 6 0 0 0-6 6v2',
+ moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',more:'M5 12h.1m6.9 0h.1m6.9 0h.1',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ edit:'M4 3h11M4 8h8M4 13h5M4 18h3M11 20l1-4 8-8 3 3-8 8z',
+ pen:'M4 20l4-1L21 6l-3-3L5 16zM14 7l3 3M4 20h16',
+ check:'M21 12a9 9 0 1 1-5-8M8 11l4 4 9-10',
+ fit:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M8 12h8',
+ person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+ down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',
+ grip:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',
+ eye:'M2 12Q12-4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ hide:'M3 3l18 18M3 10l-1 2Q8 21 16 18M8 6q8-3 14 6l-2 3',
+ trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+ work:'M3 7h18v13H3zM8 7V4h8v3M3 12h18M12 11v3',
+ skills:'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z',projects:'M3 5h7l2 3h9v12H3z',
+ education:'M2 9l10-5 10 5-10 5zM6 11v6l6 3 6-3v-6M22 9v7',
+ list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11'
+};
+function el(tag,cls='',text=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
+}
+function icon(name){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[name]);
+ if(['grip','more'].includes(name))p.setAttribute('stroke-width','3');
+ svg.append(p);return svg;
+}
+for(const n of document.querySelectorAll('[data-icon]')){
+ n.prepend(icon(n.dataset.icon));if(n.title)n.setAttribute('aria-label',n.title);
+}
+function btn(title,fn,symbol,cls='flat'){
+ const n=el('button',cls,symbol?'':title);n.title=title;n.setAttribute('aria-label',title);
+ if(symbol)n.append(icon(symbol));n.onclick=fn;return n;
+}
+let timer;
+function toast(text){
+ const n=$('#notice');n.textContent=text;n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,4400);
+}
+const definitions={
+ summary:['Summary','edit','summary',['Description']],
+ skills:['Skills','skills','category',['Category','Details']],
+ projects:['Projects','projects','project',['Project name','GitHub URL','Demo URL','Description']],
+ work:['Work experience','work','role',['Company','Job title','Start date','End date','Description']],
+ additional:['Additional information','list','item',['Category','Details']],
+ education:['Education','education','qualification',['Degree','College','CGPA','Start date','End date','Description']],
+ custom:['Custom section','list','entry',['Description']]
+};
+const contacts=['Full name','Phone number','Email','Location','LinkedIn URL','GitHub URL','Portfolio URL'];
+const fonts=['System','Arial','Calibri','Georgia','Times New Roman','Verdana'];
+const families=['system-ui, sans-serif','Arial, sans-serif','Calibri, Arial, sans-serif','Georgia, serif','"Times New Roman", serif','Verdana, sans-serif'];
+const templates={Classic:['Georgia','#202632','center'],Modern:['Arial','#5148bb','left'],Professional:['Calibri','#165276','left'],Minimal:['System','#1c2432','left']};
+const baseStyle={template:'Classic',font:'Georgia',size:10,tone:'#202632',align:'center',line:1.33,gap:10,top:14,right:15,bottom:14,left:15,bullet:'Disc',nameSize:23};
+const uid=()=>crypto.getRandomValues(new Uint32Array(3)).join('-');
+function item(type){return {id:uid(),hidden:false,bullets:['projects','work','education','custom'].includes(type),fields:{}}}
+function section(type){return {id:uid(),type,title:definitions[type][0],hidden:false,breakBefore:false,style:{},items:[item(type)]}}
+function blank(name='Master resume'){
+ return {id:uid(),name,contact:{},style:{...baseStyle},sections:Object.keys(definitions).slice(0,-1).map(section)};
+}
+const key='resume-studio.v1',clone=o=>JSON.parse(JSON.stringify(o));
+const sizes=Array.from({length:17},(_,i)=>8+i);
+const overrides=[['heading','Heading'],['title','Entry title'],['body','Description']];
+const bounds={size:[8,16],nameSize:[14,38],line:[1,2],gap:[0,36],top:[6,35],right:[6,35],bottom:[6,35],left:[6,35]};
+const choices={template:Object.keys(templates),font:fonts,align:['left','center','right'],bullet:['Disc','Circle','Square','Dash','Numbered']};
+// Only copy known fields from imported data. IDs are regenerated for independent copies.
+function readDraft(raw){
+ if(!raw||typeof raw.name!=='string'||!Array.isArray(raw.sections)||!raw.contact||!raw.style)throw Error('Invalid resume');
+ const d=blank(raw.name.trim()||'Imported resume');
+ const fields=(source,names)=>Object.fromEntries(names.filter(k=>typeof source?.[k]==='string').map(k=>[k,source[k]]));
+ d.contact=fields(raw.contact,contacts);
+ for(const [k,options] of Object.entries(choices))if(options.includes(raw.style[k]))d.style[k]=raw.style[k];
+ for(const [k,[lo,hi]] of Object.entries(bounds)){
+  const v=raw.style[k];if(Number.isFinite(v)&&v>=lo&&v<=hi)d.style[k]=v;
+ }
+ if(/^#[0-9a-f]{6}$/i.test(raw.style.tone))d.style.tone=raw.style.tone;
+ d.sections=raw.sections.map(src=>{
+  if(!Object.hasOwn(definitions,src.type)||!Array.isArray(src.items)||typeof src.title!=='string')throw Error('Invalid section');
+  const s=section(src.type);s.hidden=!!src.hidden;s.breakBefore=!!src.breakBefore;s.title=src.title;
+  for(const [k] of overrides){
+   if(fonts.includes(src.style?.[k]))s.style[k]=src.style[k];
+   if(sizes.includes(src.style?.[k+'Size']))s.style[k+'Size']=src.style[k+'Size'];
+  }
+  s.items=src.items.map(r=>({...item(s.type),hidden:!!r.hidden,bullets:!!r.bullets,fields:fields(r.fields,definitions[s.type][3])}));
+  return s;
+ });
+ return d;
+}
+let state={drafts:[blank()],index:0},dark=false,blocked=false;
+try{
+ const stored=localStorage.getItem(key);
+ if(stored){
+  const data=JSON.parse(stored);
+  if(!data.drafts?.length)throw Error();
+  state={drafts:data.drafts.map(readDraft),index:data.drafts[data.index]?data.index:0};
+  dark=!!data.dark;
+ }
+}catch{blocked=true}
+const current=()=>state.drafts[state.index];
+let tab='Content',openCards=new Set(['contact']),undo=[],redo=[],typing=null,lastTime=0;
+function save(){
+ let success=false;
+ try{if(!blocked){localStorage.setItem(key,JSON.stringify({...state,dark}));success=true}}catch{}
+ const status=$('#status');status.textContent=success?'Saved locally':'Export a backup';
+ status.title=success?'Saved in this browser':'Storage unavailable or invalid. Use File to export your changes.';
+ status.style.color=success?'var(--green)':'var(--red)';if(success)status.prepend(icon('check'));
+ if(!success)toast(status.title);
+ $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
+}
+function remember(input=null){
+ if(!input||typing!==input||Date.now()-lastTime>850){
+  undo.push(JSON.stringify(state));if(undo.length>60)undo.shift();
+ }
+ typing=input;lastTime=Date.now();redo=[];
+}
+function commit(fn,rebuild=true,input=null){
+ remember(input);fn();save();if(rebuild)draw();else render();
+}
+function restore(from,to){
+ if(!from.length)return;
+ to.push(JSON.stringify(state));state=JSON.parse(from.pop());typing=null;save();draw();
+}
+$('#undo').onclick=()=>restore(undo,redo);
+$('#redo').onclick=()=>restore(redo,undo);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')menu(false);
+ if(!(e.metaKey||e.ctrlKey))return;
+ const k=e.key.toLowerCase();
+ if(['z','y'].includes(k)&&e.target.id!=='job'){
+  e.preventDefault();(k==='y'||e.shiftKey?$('#redo'):$('#undo')).click();
+ }
+ if(k==='s'){e.preventDefault();$('#export').click()}
+});
+function menu(show){$('.popup').hidden=!show;$('#more').setAttribute('aria-expanded',String(show))}
+$('#more').onclick=()=>menu($('.popup').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#more'))menu(false)});
+function newName(value){return prompt('Resume name',value)?.trim()}
+function addDrafts(drafts){
+ commit(()=>{state.index=state.drafts.length;state.drafts.push(...drafts);openCards=new Set(['contact']);tab='Content'});
+}
+$('#new').onclick=()=>{const name=newName('Untitled resume');if(name)addDrafts([blank(name)])};
+$('#rename').onclick=()=>{const name=newName(current().name);if(name)commit(()=>current().name=name)};
+$('#duplicate').onclick=()=>{
+ const name=newName(current().name+' copy');if(name)addDrafts([readDraft({...current(),name})]);
+};
+$('#draft').onchange=e=>{typing=null;state.index=+e.target.value;openCards=new Set(['contact']);save();draw()};
+$('#clear').onclick=()=>{
+ if(confirm('Clear all content in “'+current().name+'”? You can undo this until you reload.'))commit(()=>{
+  current().contact={};for(const s of current().sections){s.items=[item(s.type)];if(s.type==='custom')s.title=''}
+ });
+};
+$('#delete').onclick=()=>{
+ if(confirm('Delete “'+current().name+'” from this browser?'))commit(()=>{
+  state.drafts.splice(state.index,1);if(!state.drafts.length)state.drafts.push(blank());state.index=0;
+ });
+};
+$('#theme').onclick=()=>{dark=!dark;document.body.classList.toggle('dark',dark);save()};
+function filename(){return current().name.replace(/[<>:"/\\|?*\x00-\x1F]/g,'_').slice(0,110)}
+function download(all){
+ const payload={format:'resume-studio/1',drafts:all?state.drafts:[current()]};
+ const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+ a.download=(all?'resume-backup':filename())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+$('#export').onclick=()=>download(false);$('#backup').onclick=()=>download(true);
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=='resume-studio/1'||!data.drafts?.length)throw Error();
+  const imported=data.drafts.map(readDraft);addDrafts(imported);toast('Imported '+imported.length+' resume(s) as new copies.');
+ }catch{toast('Choose a valid Resume Studio JSON backup.')}
+};
+// Editor controls
+const panel=$('#panel');
+function field(parent,record,k,title,options={}){
+ const label=el('label','',title);
+ const input=el(options.values?'select':options.long?'textarea':'input');
+ if(options.values)for(const val of options.values)input.add(new Option(val===''?'Inherit':val,val));
+ if(options.type)input.type=options.type;
+ if(options.placeholder)input.placeholder=options.placeholder;
+ input.value=record[k]??'';
+ input.oninput=()=>commit(()=>{
+  record[k]=options.number&&input.value!==''?Number(input.value):input.value;
+  if(options.live)options.live(input.value);
+ },false,input);
+ label.append(input);parent.append(label);return input;
+}
+function check(parent,record,k,title){
+ const label=el('label','row'),input=el('input');input.type='checkbox';input.checked=record[k];
+ input.onchange=()=>commit(()=>record[k]=input.checked,false);
+ label.append(input,title);parent.append(label);
+}
+function group(parent,title){
+ const details=el('details');details.append(el('summary','',title));parent.append(details);return details;
+}
+function styleControls(parent,s){
+ const settings=group(parent,'Section typography');
+ for(const [k,name] of overrides){
+  if(k==='title'&&['summary','custom'].includes(s.type))continue;
+  const grid=el('div','grid');
+  field(grid,s.style,k,name+' font',{values:['',...fonts]});
+  field(grid,s.style,k+'Size',name+' size (pt)',{values:['',...sizes],number:true});settings.append(grid);
+ }
+}
+function editorText(parent,r,key){
+ const area=field(parent,r.fields,key,key,{long:true,placeholder:'Write a paragraph or one point per line'});
+ const tools=el('div','tools');
+ check(tools,r,'bullets','Bullet points');tools.append(el('div','grow'));
+ for(const [symbol,action,marker] of [['B','Bold','**'],['I','Italic','*'],['U','Underline','__'],['Link','Insert link','[']]){
+  const b=btn(action,()=>{
+   const selected=area.value.slice(area.selectionStart,area.selectionEnd)||'text';
+   let text=marker+selected+marker;
+   if(marker==='['){
+    const href=prompt('Link address');if(!href)return;
+    if(!url(href)){toast('Enter an HTTP or HTTPS link.');return}
+    text='['+selected+']('+url(href)+')';
+   }
+   area.focus();area.setRangeText(text,area.selectionStart,area.selectionEnd,'end');
+   area.dispatchEvent(new Event('input'));
+  },null,'');
+  b.textContent=symbol;
+  if(symbol==='B')b.style.fontWeight=800;if(symbol==='I')b.style.fontStyle='italic';if(symbol==='U')b.style.textDecoration='underline';
+  tools.append(b);
+ }
+ parent.append(tools);
+}
+let drag=null;
+function movable(box,row,arr,index,label){
+ const rec=arr[index];
+ const move=(from,to)=>{
+  if(from!==to&&to>=0&&to<arr.length)commit(()=>arr.splice(to,0,arr.splice(from,1)[0]));
+ };
+ const handle=el('span','handle');handle.title='Drag to reorder';handle.draggable=true;handle.append(icon('grip'));
+ handle.ondragstart=e=>{drag={arr,index};e.dataTransfer.setData('text/plain',rec.id);e.dataTransfer.effectAllowed='move';e.stopPropagation()};
+ handle.ondragend=()=>{drag=null;document.querySelectorAll('.target').forEach(n=>n.classList.remove('target'))};
+ box.ondragover=e=>{if(drag?.arr===arr){e.preventDefault();e.stopPropagation();box.classList.add('target')}};
+ box.ondragleave=e=>{if(!box.contains(e.relatedTarget))box.classList.remove('target')};
+ box.ondrop=e=>{
+  if(drag?.arr!==arr)return;
+  e.preventDefault();e.stopPropagation();box.classList.remove('target');move(drag.index,index);drag=null;
+ };
+ row.prepend(handle);
+ for(const [step,dir] of [[-1,'up'],[1,'down']]){
+  const b=btn('Move '+label+' '+dir,()=>move(index,index+step),dir);
+  b.disabled=!arr[index+step];row.append(b);
+ }
+ row.append(btn((rec.hidden?'Show ':'Hide ')+label,()=>commit(()=>rec.hidden=!rec.hidden),rec.hidden?'hide':'eye'));
+ box.classList.toggle('off',rec.hidden);
+}
+function card(id,title,symbol){
+ const box=el('section','card'),row=el('div','cardhead'),inside=el('div','inside');
+ const opener=btn(title,()=>{
+  if(openCards.has(id))openCards.delete(id);else openCards.add(id);
+  toggle();
+ },symbol,'grow opener');
+ const caption=el('span','',title);opener.append(caption);
+ const arrow=btn('Toggle '+title,()=>opener.click(),'down');
+ function toggle(){
+  inside.hidden=!openCards.has(id);opener.setAttribute('aria-expanded',String(!inside.hidden));
+  arrow.replaceChildren(icon(inside.hidden?'down':'up'));
+ }
+ toggle();row.append(opener,arrow);box.append(row,inside);panel.append(box);
+ return {box,row,inside,caption,arrow};
+}
+function intro(title,hint){panel.append(el('h2','',title),el('p','hint',hint))}
+function content(){
+ intro('Resume content','Drag sections to reorder them. Use the eye to hide an item.');
+ const personal=card('contact','Personal details','person').inside;
+ const d=current();
+ field(personal,d.contact,'Full name','Full name',{placeholder:'Your full name'});
+ const grid=el('div','grid');personal.append(grid);
+ for(const k of contacts.slice(1))field(['Phone number','Location'].includes(k)?grid:personal,d.contact,k,k,{placeholder:k.endsWith('URL')?'https://…':'',type:k==='Email'?'email':'text'});
+ d.sections.forEach((s,i)=>{
+  const [title,symbol,singular,keys]=definitions[s.type];
+  const {box,row,inside,caption,arrow}=card(s.id,s.title||title,symbol);
+  movable(box,row,d.sections,i,s.title||title);row.append(arrow);
+  field(inside,s,'title','Section heading',{live:v=>caption.textContent=v||title});
+  styleControls(inside,s);check(inside,s,'breakBefore','Start on a new page');
+  s.items.forEach((r,j)=>{
+   const block=el('div','item');inside.append(block);
+   if(s.type!=='summary'){
+    const head=el('div','itemhead');block.append(head);
+    const name=singular[0].toUpperCase()+singular.slice(1)+' '+(j+1);
+    head.append(el('span','itemtitle grow',name));movable(block,head,s.items,j,name);
+    head.append(btn('Remove '+name,()=>commit(()=>s.items.splice(j,1)),'trash','flat danger'));
+   }
+   const dates=el('div','grid');
+   for(const k of keys){
+    if(['Description','Details'].includes(k)){editorText(block,r,k);continue}
+    if(k==='Start date')block.append(dates);
+    field(k.endsWith('date')?dates:block,r.fields,k,k,{placeholder:k==='Start date'?'Jan 2025':k==='End date'?'Present':k.endsWith('URL')?'https://…':''});
+   }
+  });
+  if(s.type!=='summary')inside.append(btn('+ Add '+singular,()=>{
+   commit(()=>s.items.push(item(s.type)));
+   panel.querySelectorAll('.card')[i+1]?.querySelector('.item:last-of-type input:not([type=checkbox]),.item:last-of-type textarea')?.focus();
+  },null,'add'));
+  if(s.type==='custom')inside.append(btn('Delete section',()=>commit(()=>d.sections.splice(i,1)),null,'flat danger'));
+ });
+ panel.append(btn('+ Add custom section',()=>{
+  const s=section('custom');s.title='';
+  commit(()=>{d.sections.push(s);openCards.add(s.id)});
+  panel.querySelector('.card:last-of-type .inside input')?.focus();
+ },null,'add'));
+}
+function range(a,b,step=1){return Array.from({length:Math.round((b-a)/step)+1},(_,i)=>+(a+i*step).toFixed(2))}
+function design(){
+ const s=current().style;
+ intro('Design','Choose a template, then fine-tune the details.');
+ const list=el('div','templates');panel.append(list);
+ for(const [name,[font,tone,align]] of Object.entries(templates)){
+  const b=btn(name,()=>commit(()=>Object.assign(s,{template:name,font,tone,align})),null,s.template===name?'active':'');
+  const mini=el('span','mini '+name.toLowerCase());mini.setAttribute('aria-hidden','true');
+  mini.append(el('b','','Aa'),el('i'),el('i'),el('i'));b.prepend(mini);list.append(b);
+ }
+ function controls(title,rows){
+  const box=el('div','card box'),grid=el('div','grid');box.append(el('h3','',title),grid);panel.append(box);
+  for(const [k,label,values] of rows)field(grid,s,k,label,{values,number:typeof s[k]==='number',type:k==='tone'?'color':''});
+ }
+ controls('Typography',[
+  ['font','Resume font',fonts],['size','Body size (pt)',range(8,16,.5)],['nameSize','Name size (pt)',range(14,38)],['tone','Heading colour'],['align','Header alignment',choices.align],['bullet','Bullet style',choices.bullet]
+ ]);
+ controls('Spacing',[
+  ['line','Line height',[...new Set([...range(1,2,.05),1.33])].sort((a,b)=>a-b)],['gap','Section gap (px)',range(0,36)]
+ ]);
+ controls('Page margins (mm)',Object.keys(bounds).slice(4).map(k=>[k,k[0].toUpperCase()+k.slice(1),range(6,35)]));
+ panel.append(btn('Reset design',()=>commit(()=>{current().style={...baseStyle};current().sections.forEach(s=>s.style={})}),null,''));
+}
+let job='';
+function review(){
+ intro('Review','Check the visible content before exporting.');
+ const d=current(),info=d.contact,issues=[];
+ if(!info['Full name']?.trim())issues.push('Add your full name.');
+ if(!/^\S+@\S+\.\S+$/.test(info.Email?.trim()||''))issues.push('Check your email address.');
+ if(!info['Phone number']?.trim())issues.push('Add a phone number.');
+ const lines=new Set();
+ function links(fields){
+  for(const [key,value] of Object.entries(fields))if(key.endsWith('URL')&&value.trim()&&!url(value))issues.push('Check '+key+'.');
+ }
+ links(info);
+ for(const s of d.sections.filter(s=>!s.hidden)){
+  for(const r of s.items.filter(r=>!r.hidden)){
+   const f=r.fields;links(f);
+   if(Date.parse(f['Start date'])>Date.parse(f['End date']))issues.push(s.title+' has a start date after its end date.');
+   for(const line of (f.Description||'').split('\n')){
+    const t=line.trim().toLowerCase();if(t.length<12)continue;
+    if(lines.has(t))issues.push('Repeated text in '+s.title+' — “'+line.slice(0,48)+'…”');lines.add(t);
+   }
+  }
+ }
+ const box=el('div','box card');panel.append(box);
+ box.append(el('h3','',issues.length?'Things to check':'Basic checks passed'));
+ for(const msg of new Set(issues))box.append(el('p','hint',msg));
+ const keywords=el('div','box card');panel.append(keywords);
+ keywords.append(el('h3','','Job keywords'),el('small','','Compare the words in a job description with your visible resume. Text stays in this tab.'));
+ const area=el('textarea');area.id='job';area.placeholder='Paste a job description';area.setAttribute('aria-label','Job description');area.value=job;
+ const output=el('div');keywords.append(area,output);
+ function match(){
+  job=area.value;output.replaceChildren();if(!job.trim())return;
+  const tokens=t=>t.toLowerCase().match(/[a-z][a-z0-9+#.\-]*/g)?.map(v=>v.replace(/[.-]+$/,''))||[];
+  const stop=new Set('and with are from for our your the you this that will have work role job team years experience skills into can must should such well about all using who their they other able including looking required'.split(' '));
+  const seen=new Set(tokens($('#sheets').innerText)),words=[...new Set(tokens(job).filter(v=>v.length>=2&&!stop.has(v)))];
+  for(const [name,yes] of [['Found',true],['Missing',false]]){
+   const result=words.filter(w=>seen.has(w)===yes);
+   output.append(el('h3','',name+' ('+result.length+')'),el('p','hint',result.join(', ')||'—'));
+  }
+ }
+ area.oninput=match;match();
+ panel.append(el('p','hint','Only include skills you can demonstrate. Keyword matching uses exact words, not an ATS score.'));
+}
+function draw(){
+ const scroll=panel.scrollTop;
+ const select=$('#draft');select.replaceChildren();
+ state.drafts.forEach((d,i)=>select.add(new Option(d.name,i)));select.value=state.index;
+ document.title=filename()+' · Resume Studio';
+ for(const b of document.querySelectorAll('[data-tab]')){
+  b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ }
+ panel.replaceChildren();render();({Content:content,Design:design,Review:review})[tab]();panel.scrollTop=scroll;
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;panel.scrollTop=0;draw()};
+// Resume text is always rendered as text nodes. Only HTTP(S) is accepted for web links.
+function url(value){
+ const raw=value?.trim();if(!raw||/\s/.test(raw))return '';
+ try{
+  const u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw)?raw:'https://'+raw);
+  return ['http:','https:'].includes(u.protocol)&&u.hostname.includes('.')&&!u.username&&!u.password?u.href:'';
+ }catch{return ''}
+}
+function link(text,href){
+ const a=el('a','',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function rich(parent,text){
+ const re=/\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\)/g;
+ let start=0;
+ for(const m of text.matchAll(re)){
+  parent.append(text.slice(start,m.index));
+  if(m[4])parent.append(url(m[5])?link(m[4],url(m[5])):m[4]);
+  else parent.append(el(m[1]?'b':m[2]?'u':'i','',m[1]||m[2]||m[3]));
+  start=m.index+m[0].length;
+ }
+ parent.append(text.slice(start));
+}
+const sheets=$('#sheets');
+function family(f){return families[fonts.indexOf(f)]||families[0]}
+function fontStyle(node,style,key){
+ if(style[key])node.style.fontFamily=family(style[key]);
+ if(style[key+'Size'])node.style.fontSize=style[key+'Size']+'pt';
+}
+function join(parts,sep=' · '){return parts.filter(Boolean).join(sep)}
+function clean(obj){return Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,v.trim()]))}
+function headerBlock(d){
+ const c=clean(d.contact),s=d.style;
+ const wrap=el('div','intro');wrap.style.textAlign=s.align;
+ if(c['Full name']){
+  const n=el('div','name',c['Full name']);n.style.fontSize=s.nameSize+'pt';wrap.append(n);
+ }
+ const row=el('div','contact');row.style.justifyContent={center:'center',left:'flex-start',right:'flex-end'}[s.align];
+ for(const key of contacts.slice(1)){
+  const v=c[key];if(!v)continue;
+  const href=key==='Email'?'mailto:'+v:key==='Phone number'?'tel:'+v.replace(/[^+\d]/g,''):key.endsWith(' URL')?url(v):'';
+  const part=el('span');part.append(href?link(key.endsWith(' URL')?key.slice(0,-4):v,href):v);row.append(part);
+ }
+ if(row.children.length)wrap.append(row);return wrap;
+}
+function entryNodes(s,r,style){
+ const f=clean(r.fields),result=[];
+ const title=join([f.Company,f['Job title'],f.Degree,f['Project name']],' — ');
+ const meta=join([f.CGPA&&'CGPA '+f.CGPA,join([f['Start date'],f['End date']],' – ')]);
+ const links=[['GitHub URL','GitHub'],['Demo URL','Live demo']].filter(([k])=>url(f[k]));
+ if(title||meta||links.length){
+  const row=el('div','entry'),name=el('strong','',title),side=el('span','meta',meta);
+  fontStyle(name,s.style,'title');
+  links.forEach(([k,v],i)=>{if(i)side.append(' · ');side.append(link(v,url(f[k])))});
+  row.append(name,side);row.dataset.keep='true';result.push(row);
+ }
+ if(f.College){
+  const college=el('i','',f.College);fontStyle(college,s.style,'body');college.dataset.keep='true';result.push(college);
+ }
+ const lines=(f.Description||f.Details||'').split('\n').map(v=>v.trim()).filter(Boolean);
+ if(f.Category&&(r.bullets||!lines.length)){
+  const n=el('strong','',f.Category);fontStyle(n,s.style,'title');n.dataset.keep='true';result.push(n);
+ }
+ lines.forEach((line,i)=>{
+  const n=el('div','copy');fontStyle(n,s.style,'body');
+  let copy=n;
+  if(r.bullets){
+   const symbol={Disc:'•',Circle:'◦',Square:'▪',Dash:'–',Numbered:(i+1)+'.'}[style.bullet];
+   n.classList.add('bullet');copy=el('span');n.append(el('span','',symbol),copy);
+  }else if(!i&&f.Category){
+   const label=el('strong','',f.Category+': ');fontStyle(label,s.style,'title');n.append(label);
+  }
+  rich(copy,line);result.push(n);
+ });
+ if(result.length)delete result.at(-1).dataset.keep;
+ return result;
+}
+// Each sheet is a real A4 box used by both screen preview and printing.
+// Split oversized lines at word boundaries, preserving links and inline formatting.
+function splitBlock(block,fits){
+ const bullet=block.classList.contains('bullet');
+ const src=bullet?block.lastChild:block;
+ const walker=document.createTreeWalker(src,NodeFilter.SHOW_TEXT);
+ const runs=[];let node,total=0;
+ while((node=walker.nextNode())){runs.push([total,node]);total+=node.length}
+ if(total<2)return null;
+ const text=src.textContent;
+ function parts(at){
+  const [offset,leaf]=runs.findLast(([pos])=>pos<=at);
+  const left=document.createRange(),right=document.createRange();
+  left.selectNodeContents(src);right.selectNodeContents(src);
+  left.setEnd(leaf,at-offset);right.setStart(leaf,at-offset);
+  return [left.cloneContents(),right.cloneContents()];
+ }
+ const test=block.cloneNode(false);
+ if(bullet)test.append(block.firstChild.cloneNode(true),el('span'));
+ const dst=bullet?test.lastChild:test;
+ block.replaceWith(test);
+ let low=0,high=total;
+ while(low+1<high){
+  const mid=Math.floor((low+high)/2);dst.replaceChildren(parts(mid)[0]);
+  if(fits())low=mid;else high=mid;
+ }
+ if(!low){test.replaceWith(block);return null}
+ const space=text.lastIndexOf(' ',low);
+ if(space>low*.65)low=space;
+ if(/[\uD800-\uDBFF]/.test(text[low-1]))low--;
+ if(!low){test.replaceWith(block);return null}
+ const [left,right]=parts(low);dst.replaceChildren(left);
+ const rest=block.cloneNode(false);
+ if(bullet)rest.append(el('span','',' '),el('span'));
+ (bullet?rest.lastChild:rest).append(right);
+ rest.style.marginTop='0';return rest;
+}
+function render(){
+ const d=current(),s=d.style;
+ sheets.replaceChildren();
+ let page,hasData=false;
+ function next(){
+  page=el('article','sheet '+s.template.toLowerCase());
+  page.style.setProperty('--tone',s.tone);
+  Object.assign(page.style,{padding:[s.top,s.right,s.bottom,s.left].join('mm ')+'mm',fontFamily:family(s.font),fontSize:s.size+'pt',lineHeight:s.line});
+  sheets.append(page);
+ }
+ function fits(){
+  if(!page.lastChild)return true;
+  return page.lastChild.offsetTop+page.lastChild.offsetHeight<=page.clientHeight-parseFloat(getComputedStyle(page).paddingBottom)-2;
+ }
+ function add(batch,force=false){
+  if(!batch.length)return;
+  hasData=true;
+  if(force&&page.children.length)next();
+  const prior=page.children.length;
+  if(!prior)batch[0].style.marginTop='0';
+  page.append(...batch);
+  if(fits())return;
+  batch.forEach(n=>n.remove());
+  if(prior){
+   // Keep headings with the first line unless that line itself exceeds a page.
+   next();batch[0].style.marginTop='0';
+  }
+  for(let block of batch){
+   if(!page.children.length)block.style.marginTop='0';
+   page.append(block);
+   while(!fits()){
+    const tail=splitBlock(block,fits);
+    if(!tail){
+     if(page.children.length===1)break;
+     block.remove();next();block.style.marginTop='0';page.append(block);
+    }else{next();block=tail;page.append(block)}
+   }
+  }
+ }
+ next();
+ const header=headerBlock(d);if(header.children.length)add([header]);
+ for(const section of d.sections){
+  if(section.hidden)continue;
+  const heading=el('div','heading',section.title.trim());
+  fontStyle(heading,section.style,'heading');heading.style.marginTop=s.gap+'px';
+  let first=true;
+  for(const r of section.items){
+   if(r.hidden)continue;
+   const nodes=entryNodes(section,r,s);if(!nodes.length)continue;
+   if(!first)nodes[0].style.marginTop=Math.round(s.gap*.6)+'px';
+   if(first&&heading.textContent)nodes.unshift(heading);
+   else if(first)nodes[0].style.marginTop=s.gap+'px';
+   const keep=nodes.findIndex(n=>n!==heading&&!n.dataset.keep);
+   add(nodes.splice(0,keep<0?nodes.length:keep+1),first&&section.breakBefore);
+   nodes.forEach(n=>add([n]));first=false;
+  }
+ }
+ if(!hasData){
+  const ghost=el('div','ghost');ghost.append(icon('logo'),el('strong','','Your resume starts here'),el('div','','Enter your details to see a live A4 preview.'));
+  for(let i=0;i<3;i++){
+   const p=el('div','placeholder');p.append(el('i'),el('i'),el('i'),el('i'));ghost.append(p);
+  }
+  page.append(ghost);
+ }
+ const count=sheets.children.length;
+ $('#pages').textContent='A4 · '+count+(count===1?' page':' pages');
+ $('#fit').disabled=count===1;$('#print').disabled=!hasData;
+ zoom();return count;
+}
+function zoom(){
+ const canvas=$('#canvas'),frame=$('#frame'),option=$('#zoom').value;
+ const pad=2*parseFloat(getComputedStyle(canvas).paddingLeft);
+ const width=(canvas.clientWidth-pad)/sheets.offsetWidth;
+ const height=(canvas.clientHeight-pad)/(sheets.firstChild?.offsetHeight||1123);
+ const scale=option==='auto'?Math.min(1,width):option==='page'?Math.min(1,width,height):parseInt(option)/100;
+ sheets.style.transform='scale('+scale+')';
+ frame.style.width=sheets.offsetWidth*scale+'px';frame.style.height=sheets.offsetHeight*scale+'px';
+}
+$('#zoom').onchange=zoom;
+window.addEventListener('resize',zoom);
+$('#fit').onclick=()=>{
+ const d=current(),old={...d.style};
+ if(d.sections.some(s=>!s.hidden&&s.breakBefore&&s.items.some(r=>!r.hidden&&Object.values(r.fields).some(v=>v.trim())))){
+  toast('Turn off manual page breaks to try fitting one page.');return;
+ }
+ const s=d.style;
+ const limits=[{gap:4,line:1.15},{top:9,bottom:9,left:10,right:10},{size:9,line:1.1,gap:3}];
+ for(const limit of limits){
+  for(const k in limit)s[k]=Math.min(s[k],limit[k]);
+  if(render()===1){
+   const adjusted={...s};d.style=old;commit(()=>d.style=adjusted);
+   toast('Fitted to one page. Use Undo to restore the previous spacing.');return;
+  }
+ }
+ d.style=old;render();toast('Still over one page. Try hiding a less relevant entry or shortening the text.');
+};
+$('#print').onclick=()=>{render();window.print()};
+$('#editMobile').onclick=()=>{document.body.classList.remove('previewing');zoom()};
+$('#viewMobile').onclick=()=>{document.body.classList.add('previewing');render()};
+document.body.classList.toggle('dark',dark);draw();save();
+</script>
+</body>
+</html>
